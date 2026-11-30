@@ -239,20 +239,55 @@ void Clark_Reverse(void)
     TIM2->CCR3 = (uint16_t)ccr_c;
 }
 
-// 速度PID
+/**
+ * @brief 速度环 PI 控制器
+ *
+ * 输入：target_speed - app.rpm（app.rpm 已由 AS5600_GetSpeedRPM 做过 10ms
+ *       窗口 + 一阶低通，反馈更新率 100Hz，不再引入秒级纯滞后）
+ * 输出：foc_coordinates.Iq（电压幅值，同时作为转矩指令）
+ *
+ * 抗饱和处理：
+ *   1. 积分项自身限幅，保证积分项单独也不会超过输出限幅
+ *   2. 输出饱和且误差还在往饱和方向推时，回退本次积分
+ */
 void Speed_PID(void)
 {
-    float deviation; // 误差
-    static float deviation_i = 0.0f; // 误差积分
+    static float integ = 0.0f; // 误差积分量
+    float err;                 // 误差
+    float p_term, i_term, out;
+    float integ_limit;
 
-    deviation = target_speed - app.rpm;
-    deviation_i += deviation;
+    err = (float)target_speed - app.rpm;
 
-    // 记得加积分限幅，防止积分饱和
-    if(deviation_i > 100.0f) deviation_i = 100.0f;
-    if(deviation_i < -100.0f) deviation_i = -100.0f;
+    // 比例项
+    p_term = SPEED_KP * err;
 
-    foc_coordinates.Iq = 5.0f * deviation + 0.1f * deviation_i;
+    // 积分项（先累加，再做限幅）
+    integ += err * SPEED_LOOP_DT;
+    integ_limit = IQ_MAX / SPEED_KI;
+    if (integ > integ_limit)
+        integ = integ_limit;
+    if (integ < -integ_limit)
+        integ = -integ_limit;
+    i_term = SPEED_KI * integ;
+
+    out = p_term + i_term;
+
+    // 输出限幅 + 抗积分饱和
+    if (out > IQ_MAX)
+    {
+        out = IQ_MAX;
+        if (err > 0.0f)
+            integ -= err * SPEED_LOOP_DT;
+    }
+    else if (out < -IQ_MAX)
+    {
+        out = -IQ_MAX;
+        if (err < 0.0f)
+            integ -= err * SPEED_LOOP_DT;
+    }
+
+    foc_coordinates.Iq = out;
 }
 
 void FOC_Work(void)

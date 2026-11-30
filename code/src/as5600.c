@@ -60,7 +60,8 @@ uint16_t AS5600_ReadAngle(void)
 
 #define AS5600_COUNTS_PER_REV 4096   // 编码器一圈的计数
 #define AS5600_HALF_REV_COUNTS 2048  // 半圈计数，用于判断环形过零方向
-#define AS5600_SPEED_WINDOW_MS 1000U // 测速窗口
+#define AS5600_SPEED_WINDOW_MS 10U   // 测速窗口 10ms，即 100Hz 更新一次反馈
+#define AS5600_SPEED_LPF_ALPHA 0.3f  // 一阶低通系数，时间常数约 33ms
 
 static uint16_t s_last_raw = 0;      // 上一次采样的原始角度
 static uint32_t s_last_cycle = 0;    // 上一次采样时的 DWT 周期计数
@@ -131,17 +132,23 @@ float AS5600_GetSpeedRPM(void)
     s_last_cycle = now_cycle;
 
     /*
-     * 单次调用只间隔十几毫秒，覆盖不到一个完整电周期，转矩脉动会直接
-     * 体现在瞬时值上；累计一个测速窗口后再换算，得到真实平均转速。
+     * 反馈必须短、准、快：窗口过长会让速度环引入纯滞后而振荡，
+     * 因此这里只累计 10ms 就出一帧原始转速，再靠一阶低通滤掉
+     * 转矩脉动和角度量化造成的抖动。
      */
     s_win_counts += delta;
     s_win_cycle += dt_cycle;
 
     if (s_win_cycle >= s_win_cycle_max)
     {
+        float rpm_raw;
+
         // RPM = (counts / 4096) 圈 ÷ (cycle / 时钟频率) 秒 × 60
-        s_speed_rpm = (float)s_win_counts * 60.0f * (float)SystemCoreClock /
-                      ((float)AS5600_COUNTS_PER_REV * (float)s_win_cycle);
+        rpm_raw = (float)s_win_counts * 60.0f * (float)SystemCoreClock /
+                  ((float)AS5600_COUNTS_PER_REV * (float)s_win_cycle);
+
+        // 一阶低通滤波，输出即速度环的反馈量
+        s_speed_rpm += AS5600_SPEED_LPF_ALPHA * (rpm_raw - s_speed_rpm);
 
         s_win_counts = 0;
         s_win_cycle = 0;

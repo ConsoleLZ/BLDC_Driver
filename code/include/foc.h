@@ -10,7 +10,13 @@
 
 #define POLE_PAIRS 7 // 电机的极对数
 
-#define target_speed 50 // 目标转速
+#define target_speed 100 // 目标转速 (RPM)
+
+// ===== 速度环参数 =====
+#define SPEED_LOOP_DT 0.001f  // 速度环执行周期: 1ms（与主循环 sysCnt 节拍一致）
+#define SPEED_KP      0.6f    // 比例系数 (Iq / RPM)
+#define SPEED_KI      3.0f    // 积分系数 (Iq / (RPM·s))
+#define IQ_MAX        1200.0f // Iq 输出限幅 (PWM 计数, PWM_PERIOD = 3600)
 
 #define Id 0.0f    // 与转子反向重合，值越大发热越多。也就是部分电流用来发热了
 
