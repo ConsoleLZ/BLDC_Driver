@@ -241,14 +241,6 @@ void Clark_Reverse(void)
 
 /**
  * @brief 速度环 PI 控制器
- *
- * 输入：target_speed - app.rpm（app.rpm 已由 AS5600_GetSpeedRPM 做过 10ms
- *       窗口 + 一阶低通，反馈更新率 100Hz，不再引入秒级纯滞后）
- * 输出：foc_coordinates.Iq（电压幅值，同时作为转矩指令）
- *
- * 抗饱和处理：
- *   1. 积分项自身限幅，保证积分项单独也不会超过输出限幅
- *   2. 输出饱和且误差还在往饱和方向推时，回退本次积分
  */
 void Speed_PID(void)
 {
