@@ -242,8 +242,8 @@ void Clark_Reverse(void)
 // 速度PID
 void Speed_PID(void)
 {
-    float deviation;
-    static float deviation_i = 0.0f;
+    float deviation; // 误差
+    static float deviation_i = 0.0f; // 误差积分
 
     deviation = target_speed - app.rpm;
     deviation_i += deviation;
