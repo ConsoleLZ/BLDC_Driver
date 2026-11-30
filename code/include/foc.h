@@ -10,7 +10,7 @@
 
 #define POLE_PAIRS 7 // 电机的极对数
 
-#define target_speed 300 // 目标转速
+#define target_speed 50 // 目标转速
 
 #define Id 0.0f    // 与转子反向重合，值越大发热越多。也就是部分电流用来发热了
 
@@ -48,5 +48,7 @@ void FOC_Work(void);
  * @return uint16_t 电角度偏移值 (范围: 0 ~ PWM_PERIOD-1)
  */
 uint16_t FOC_CalibrateAngleOffset(void);
+
+extern FOC_COORDINATES foc_coordinates;
 
 #endif
