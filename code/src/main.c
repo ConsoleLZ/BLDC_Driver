@@ -54,11 +54,12 @@ int main(void)
 
     while (1)
     {
-        FOC_Work();
-        if (sysCnt >= 100)
+        if (sysCnt >= 10)
         {
             sysCnt = 0;
             app.rpm = AS5600_GetSpeedRPM();
+
+            FOC_Work();
         }
 
         if (_1sCnt >= 10000)
