@@ -246,13 +246,10 @@ void Speed_PID(void)
 {
     static float integ = 0.0f; // 误差积分量
     float err;                 // 误差
-    float p_term, i_term, out;
+    float out;
     float integ_limit;
 
     err = (float)target_speed - app.rpm;
-
-    // 比例项
-    p_term = SPEED_KP * err;
 
     // 积分项（先累加，再做限幅）
     integ += err * SPEED_LOOP_DT;
@@ -261,9 +258,9 @@ void Speed_PID(void)
         integ = integ_limit;
     if (integ < -integ_limit)
         integ = -integ_limit;
-    i_term = SPEED_KI * integ;
 
-    out = p_term + i_term;
+    // PID算法
+    out = SPEED_KP * err + SPEED_KI * integ;
 
     // 输出限幅 + 抗积分饱和
     if (out > IQ_MAX)
