@@ -257,6 +257,8 @@ void Speed_PID(void)
 
 void FOC_Work(void)
 {
+    Speed_PID();
+
     Park_Reverse();
     Clark_Reverse();
 }
