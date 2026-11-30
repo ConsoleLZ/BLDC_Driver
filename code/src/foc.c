@@ -249,10 +249,10 @@ void Speed_PID(void)
     deviation_i += deviation;
 
     // 记得加积分限幅，防止积分饱和
-    if(deviation_i > 100.0f) deviation_i = 100.0f;
-    if(deviation_i < -100.0f) deviation_i = -100.0f;
+    // if(deviation_i > 100.0f) deviation_i = 100.0f;
+    // if(deviation_i < -100.0f) deviation_i = -100.0f;
 
-    foc_coordinates.Iq = 5.0f * deviation + 0.1f * deviation_i;
+    foc_coordinates.Iq = 200.0f;
 }
 
 void FOC_Work(void)
