@@ -10,7 +10,7 @@
 
 #define POLE_PAIRS 7 // 电机的极对数
 
-#define target_speed 100 // 目标转速 (RPM)
+#define target_speed 300 // 目标转速 (RPM)
 
 // ===== 速度环参数 =====
 #define SPEED_LOOP_DT 0.001f  // 速度环执行周期: 1ms（与主循环 sysCnt 节拍一致）

@@ -240,7 +240,7 @@ void Clark_Reverse(void)
 }
 
 /**
- * @brief 速度环 PI 控制器
+ * 速度环
  */
 void Speed_PID(void)
 {
@@ -277,6 +277,11 @@ void Speed_PID(void)
     }
 
     foc_coordinates.Iq = out;
+}
+
+// 位置环
+void Position_PID(void)
+{
 }
 
 void FOC_Work(void)
